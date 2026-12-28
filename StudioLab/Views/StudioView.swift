@@ -13,6 +13,7 @@ struct StudioView: View {
     @State private var picking = false
     @State private var pickRef = false
     @AppStorage("snap") private var snap = 0.25
+    @Environment(\.verticalSizeClass) private var vs
     static let snaps: [(String, Double)] = [("Bar", -1), ("Beat", 1), ("1/2", 0.5), ("1/4", 0.25), ("1/8", 0.125), ("Triplet", 1.0 / 3), ("Off", 0)]
     var body: some View {
         VStack(spacing: 0) {
@@ -45,7 +46,7 @@ struct StudioView: View {
     private func fmt(_ b: Double) -> String { b == b.rounded() ? "\(Int(b))" : String(format: "%.1f", b) }
     private func keyName(_ k: Int) -> String { Music.noteNames[k % 12] + (k >= 12 ? " minor" : " major") }
     private var top: some View {
-        VStack(spacing: 8) {
+        let row = vs == .compact ? AnyLayout(HStackLayout(spacing: 10)) : AnyLayout(VStackLayout(spacing: 8)); return row {
             HStack(spacing: 8) {
                 IconButton(icon: "chevron.left", label: "Save and close project") { app.close() }
                 Button { sheet = .song } label: { VStack(alignment: .leading, spacing: 1) { Text(s.project.name).font(.system(size: 17, weight: .bold)).lineLimit(1); HStack(spacing: 5) { Circle().fill(s.saving ? Color.ice : s.dirty ? Color.warn : Color.ok).frame(width: 6, height: 6); Text(s.saving ? "Saving" : s.dirty ? "Autosaved" : "Saved").contentTransition(.opacity) }.font(.system(size: 12, weight: .medium)).foregroundStyle(Color.dim) }.frame(maxWidth: .infinity, alignment: .leading).frame(height: 44).contentShape(Rectangle()) }.buttonStyle(Press(scale: 0.98))

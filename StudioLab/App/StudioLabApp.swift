@@ -63,6 +63,8 @@ struct Shell: View {
     @EnvironmentObject var app: AppState
     @Namespace private var ns
     @State private var keyboard = false
+    @Environment(\.verticalSizeClass) private var vs
+    private var flat: Bool { vs == .compact }
     var body: some View {
         ZStack(alignment: .bottom) {
             Group {
@@ -73,7 +75,7 @@ struct Shell: View {
                 case .vocal: page { VocalView(s: $0) }
                 case .beat: page { BeatView(s: $0) }
                 }
-            }.id(app.tab).transition(.opacity.combined(with: .scale(scale: 0.985))).frame(maxWidth: .infinity, maxHeight: .infinity).safeAreaInset(edge: .bottom) { Color.clear.frame(height: 66) }
+            }.id(app.tab).transition(.opacity.combined(with: .scale(scale: 0.985))).frame(maxWidth: .infinity, maxHeight: .infinity).safeAreaInset(edge: .bottom) { Color.clear.frame(height: flat ? 48 : 66) }
             if !keyboard { dock.padding(.bottom, 2) }
             if let s = app.session { VStack { Toast(s: s).padding(.top, 6); Spacer() }.allowsHitTesting(true) }
         }
@@ -82,8 +84,8 @@ struct Shell: View {
     @ViewBuilder private func page<V: View>(@ViewBuilder _ v: (Session) -> V) -> some View { if let s = app.session { v(s) } else { NoProject() } }
     private var dock: some View {
         HStack(spacing: 0) { ForEach(AppState.Tab.allCases, id: \.self) { t in let on = app.tab == t
-            Button { Haptic.tick(); withAnimation(.lab) { app.tab = t } } label: { VStack(spacing: 3) { Image(systemName: t.icon).font(.system(size: 19, weight: .semibold)).symbolEffect(.bounce, value: on).frame(height: 23); Text(t.name).font(.system(size: 10.5, weight: .semibold)) }.foregroundStyle(on ? .white : Color.dim).frame(maxWidth: .infinity).frame(height: 54).background { if on { Capsule().fill(LinearGradient(colors: [Color.violet.opacity(0.55), Color.ice.opacity(0.28)], startPoint: .bottomLeading, endPoint: .topTrailing)).matchedGeometryEffect(id: "tab", in: ns) } }.contentShape(Rectangle()) }.buttonStyle(Press(scale: 0.92)).accessibilityLabel(t.name).accessibilityAddTraits(on ? .isSelected : []) } }
-        .padding(5).glass(Capsule()).padding(.horizontal, 12)
+            Button { Haptic.tick(); withAnimation(.lab) { app.tab = t } } label: { VStack(spacing: 3) { Image(systemName: t.icon).font(.system(size: 19, weight: .semibold)).symbolEffect(.bounce, value: on).frame(height: 23); if !flat { Text(t.name).font(.system(size: 10.5, weight: .semibold)) } }.foregroundStyle(on ? .white : Color.dim).frame(maxWidth: .infinity).frame(height: flat ? 40 : 54).background { if on { Capsule().fill(LinearGradient(colors: [Color.violet.opacity(0.55), Color.ice.opacity(0.28)], startPoint: .bottomLeading, endPoint: .topTrailing)).matchedGeometryEffect(id: "tab", in: ns) } }.contentShape(Rectangle()) }.buttonStyle(Press(scale: 0.92)).accessibilityLabel(t.name).accessibilityAddTraits(on ? .isSelected : []) } }
+        .padding(flat ? 2 : 5).glass(Capsule()).frame(maxWidth: 560).padding(.horizontal, 12)
     }
 }
 struct NoProject: View { @EnvironmentObject var app: AppState

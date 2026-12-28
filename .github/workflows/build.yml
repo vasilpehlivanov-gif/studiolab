@@ -1,7 +1,7 @@
 name: Build STUDIOLAB
 on:
   push: { branches: [main], paths-ignore: ['**.md'] }
-  workflow_dispatch:
+  workflow_dispatch: { inputs: { attempt: { description: How often this was tried already, default: '1' } } }
 permissions: { contents: write, actions: write }
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
@@ -9,7 +9,7 @@ jobs:
   build:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26, macos-26-intel, macos-15] }
+      matrix: { mac: [macos-26, macos-26-intel, macos-15, macos-15-intel] }
     name: ${{ matrix.mac }}
     continue-on-error: true
     runs-on: ${{ matrix.mac }}
@@ -55,3 +55,13 @@ jobs:
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "STUDIOLAB for iPhone" --notes "Unsigned build. Install STUDIOLAB.ipa with Sideloadly, AltStore or SideStore, which sign it with your Apple ID. Needs iOS 17 or newer."
           gh release upload latest out/STUDIOLAB.ipa --clobber
+  again:
+    needs: build
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - name: Try again if no Mac was free
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" --jq '[.jobs[].steps[]|select(.name=="Prepare" and .conclusion!="skipped")]|length'); T=${{ inputs.attempt || '1' }}; echo "worked: $N, attempt $T"
+          if [ "$N" = 0 ] && [ "$T" -lt 12 ]; then gh workflow run build.yml --repo "${{ github.repository }}" -f attempt=$((T+1)); fi

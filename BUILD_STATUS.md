@@ -14,7 +14,7 @@ Words used as defined in the brief, Appendix A. **The app has not been compiled 
 | Signed IPA | NOT STARTED | Needs a Mac build, then your signing |
 
 ## Not started
-Looper, external MIDI keyboards, tempo changes inside a song, MIDI file import and export, pitch-bend and CC lanes, live automation recording, clip crossfade editor, track freeze, folders, MP3 export (iOS has no encoder), landscape layouts.
+Tempo changes inside a song, pitch-bend and CC lanes, clip crossfade editor, track folders, MP3 export (iOS has no encoder).
 
 ## Next
 1. Compile on a Mac, fix errors. 2. `tools/simulator.sh`. 3. Real iPhone: microphone, latency, interruptions, heat.
