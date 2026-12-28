@@ -14,6 +14,7 @@ final class AppState: ObservableObject {
         var icon: String { ["waveform", "mic.fill", "square.grid.3x3.fill", "square.stack.fill", "folder.fill"][rawValue] } }
     struct Opening { var info: ProjectInfo; var progress = 0.0; var step = "Opening"; var ready = false }
     @Published var splash = true
+    @Published var welcome = !UserDefaults.standard.bool(forKey: "welcomed")
     @Published var tab = Tab.projects
     @Published var session: Session?
     @Published var opening: Opening?
@@ -22,7 +23,7 @@ final class AppState: ObservableObject {
     @Published var recoverAsk: ProjectInfo?
     private var loader: ProjectLoader?, loaded: ProjectLoader.Loaded?
 
-    init() { UserDefaults.standard.register(defaults: ["haptics": true, "lowLatency": true, "metroLevel": -10.0, "countIn": true]); ProjectStore.shared.refresh() }
+    init() { UserDefaults.standard.register(defaults: ["haptics": true, "lowLatency": true, "metroLevel": -10.0, "countIn": true, "startSound": true]); ProjectStore.shared.refresh() }
     func open(_ i: ProjectInfo, recover: Bool? = nil) {
         if session?.url == i.url { withAnimation(.lab) { tab = .studio }; return }
         if i.recovered && recover == nil { recoverAsk = i; return }
@@ -48,11 +49,13 @@ struct RootView: View {
             if !app.splash { Shell().transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.94)), removal: .opacity)) }
             if let o = app.opening { LoadingScreen(name: o.info.name, colors: o.info.colors, art: o.info.art, progress: o.progress, step: o.step, ready: o.ready, cancel: app.cancelOpen, done: app.arrive).transition(.opacity).zIndex(5) }
             if app.closing { ZStack { Rectangle().fill(.ultraThinMaterial).ignoresSafeArea(); VStack(spacing: 18) { MiniMark().frame(width: 74, height: 68); Text("Saving your project").font(.system(size: 16, weight: .semibold)) } }.transition(.opacity).zIndex(6) }
+            if app.welcome && !app.splash { Welcome { UserDefaults.standard.set(true, forKey: "welcomed"); withAnimation(.easeInOut(duration: 0.5)) { app.welcome = false } }.transition(.asymmetric(insertion: .opacity, removal: .move(edge: .bottom).combined(with: .opacity))).zIndex(8) }
+            if let s = app.session { RecordAura(s: s).zIndex(7) }
             if app.splash { Splash { withAnimation(.easeOut(duration: 0.45)) { app.splash = false } }.transition(.opacity).zIndex(10) }
         }
         .alert("Something went wrong", isPresented: Binding(get: { app.alert != nil }, set: { if !$0 { app.alert = nil } })) { Button("OK") {} } message: { Text(app.alert ?? "") }
         .confirmationDialog("Recover unsaved work?", isPresented: Binding(get: { app.recoverAsk != nil }, set: { if !$0 { app.recoverAsk = nil } }), titleVisibility: .visible, presenting: app.recoverAsk) { i in Button("Open recovered version") { app.open(i, recover: true) }; Button("Open last saved version", role: .destructive) { app.open(i, recover: false) }; Button("Cancel", role: .cancel) {} } message: { i in Text("STUDIOLAB closed before \(i.name) was saved. The recovered version has your latest edits. Your last save is kept in Backups.") }
-        .onAppear { SelfTest.run(app) }
+        .onAppear { Chime.shared.play(); SelfTest.run(app) }
     }
 }
 

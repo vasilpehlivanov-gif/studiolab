@@ -54,8 +54,10 @@ final class Session: ObservableObject {
     func begin() {
         AudioHost.shared.onInterrupt = { [weak self] in guard let self else { return }; if self.recording { self.stop() } else if self.playing { self.pause() }; self.autosaveNow() }
         let d = CADisplayLink(target: Tick(self), selector: #selector(Tick.go(_:))); d.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 60); d.add(to: .main, forMode: .common); link = d; pushMetro(); pushInput()
+        MidiInput.shared.start(); MidiInput.shared.onNote = { [weak self] n, v in guard let self, let t = self.track?.playsNotes == true ? self.track : self.project.tracks.first(where: \.playsNotes) else { return }; let k = t.kind == .drums ? 36 + (n % 16 + 16 - 4) % 16 : n; self.strike(t.id, k, v); if v > 0, self.noteRec, let c = self.pattern?.clip { self.capture(c, pitch: k, vel: v, len: 0.4) } }
     }
-    func end() { link?.invalidate(); link = nil; autosave?.cancel(); AudioHost.shared.onInterrupt = nil; AudioHost.shared.close() }
+    var noteRec = false
+    func end() { MidiInput.shared.onNote = nil; link?.invalidate(); link = nil; autosave?.cancel(); AudioHost.shared.onInterrupt = nil; AudioHost.shared.close() }
     private final class Tick { weak var s: Session?; init(_ s: Session) { self.s = s }; @objc func go(_ l: CADisplayLink) { s?.tick(l.targetTimestamp - l.timestamp) } }
 
     private func tick(_ dt: Double) {
@@ -89,6 +91,7 @@ final class Session: ObservableObject {
     func redo() { guard !recording, let (n, p) = redoStack.popLast() else { return }; undoStack.append((n, project)); project = keep(p); coalesce = ""; marks(); rebuild(); touch(); say("Redid \(n.lowercased())"); Haptic.light() }
     private func keep(_ p: Project) -> Project { var q = p; q.nextID = max(p.nextID, project.nextID); for m in project.media where !q.media.contains(where: { $0.id == m.id }) { q.media.append(m) }; return q }
     func rebuild() { Compiler.build(project, core: core, media: media, .init(includeReference: abReference, pattern: pattern, looper: looping ? looperBeats : nil)); if abReference { applyAB() } }
+    func freshID() -> Int { project.nextID += 1; return project.nextID }
     func say(_ s: String) { toast = s }
 
     subscript(track id: Int?) -> Track? { id.flatMap { project[track: $0] } }
