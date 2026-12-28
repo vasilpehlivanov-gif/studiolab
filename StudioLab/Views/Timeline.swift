@@ -96,7 +96,7 @@ final class TimelineUI: UIView, UIScrollViewDelegate, UIGestureRecognizerDelegat
 }
 extension Notification.Name { static let openClip = Notification.Name("openClip"), fitTimeline = Notification.Name("fitTimeline") }
 
-private final class GridView: UIView { var ppb: CGFloat = 20 { didSet { setNeedsDisplay() } }; var bar = 4, rows = 0 { didSet { setNeedsDisplay() } }; var sel = -1 { didSet { if sel != oldValue { setNeedsDisplay() } } }; var vis = CGRect.zero { didSet { lay.frame = vis.insetBy(dx: -40, dy: -200); lay.setNeedsDisplay() } }
+private final class GridView: UIView { var ppb: CGFloat = 20 { didSet { setNeedsDisplay() } }; var bar = 4; var rows = 0 { didSet { setNeedsDisplay() } }; var sel = -1 { didSet { if sel != oldValue { setNeedsDisplay() } } }; var vis = CGRect.zero { didSet { lay.frame = vis.insetBy(dx: -40, dy: -200); lay.setNeedsDisplay() } }
     private lazy var lay: Inner = { let i = Inner(); i.g = self; i.isOpaque = false; i.isUserInteractionEnabled = false; insertSubview(i, at: 0); return i }()
     final class Inner: UIView { weak var g: GridView?
         override func draw(_ r: CGRect) { guard let g, let c = UIGraphicsGetCurrentContext() else { return }; let o = frame.origin; for i in 0..<g.rows { let y = CGFloat(i) * (TimelineUI.rowH + TimelineUI.gap) + 6 - o.y; c.setFillColor(UIColor.white.withAlphaComponent(i == g.sel ? 0.055 : 0.022).cgColor); c.fill(CGRect(x: max(0, -o.x), y: y, width: bounds.width, height: TimelineUI.rowH)) }
