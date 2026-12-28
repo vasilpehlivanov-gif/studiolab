@@ -55,7 +55,7 @@ struct RootView: View {
         }
         .alert("Something went wrong", isPresented: Binding(get: { app.alert != nil }, set: { if !$0 { app.alert = nil } })) { Button("OK") {} } message: { Text(app.alert ?? "") }
         .confirmationDialog("Recover unsaved work?", isPresented: Binding(get: { app.recoverAsk != nil }, set: { if !$0 { app.recoverAsk = nil } }), titleVisibility: .visible, presenting: app.recoverAsk) { i in Button("Open recovered version") { app.open(i, recover: true) }; Button("Open last saved version", role: .destructive) { app.open(i, recover: false) }; Button("Cancel", role: .cancel) {} } message: { i in Text("STUDIOLAB closed before \(i.name) was saved. The recovered version has your latest edits. Your last save is kept in Backups.") }
-        .onAppear { Chime.shared.play(); SelfTest.run(app) }
+        .onAppear { SelfTest.run(app) }
     }
 }
 

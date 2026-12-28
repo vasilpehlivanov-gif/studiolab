@@ -26,13 +26,15 @@ struct MiniMark: View { var active = true
 struct Splash: View {
     var done: () -> Void
     @Environment(\.accessibilityReduceMotion) private var calm
-    @State private var start = Date()
+    @State private var clock = Clock()
     @State private var over = false
+    /// Counts drawn time only. If launching stalls the phone for a moment, the animation waits instead of skipping.
+    final class Clock { var t = 0.0, last: Date?, felt = 0; func step(_ d: Date) -> Double { if let l = last { t += min(1 / 24, max(0, d.timeIntervalSince(l))) }; last = d; return t } }
     static let length = 3.6
     private let word = Array("STUDIOLAB")
     var body: some View {
         TimelineView(.animation) { tl in
-            let t = min(Self.length + 0.4, tl.date.timeIntervalSince(start)) * (calm ? 3 : 1) + (calm ? 2.6 : 0)
+            let raw = clock.step(tl.date), t = min(Self.length + 0.4, raw * (calm ? 2 : 1) + (calm ? 2.6 : 0))
             GeometryReader { g in
                 ZStack {
                     Color.ink
@@ -42,10 +44,15 @@ struct Splash: View {
                     .overlay { let x = ramp(t, 2.35, 3.05); LinearGradient(colors: [.clear, .white.opacity(0.95), .clear], startPoint: .leading, endPoint: .trailing).frame(width: 74).rotationEffect(.degrees(18)).offset(x: (x - 0.5) * g.size.width * 1.2).opacity(x > 0 && x < 1 ? 1 : 0).blendMode(.overlay) }
                     .position(x: g.size.width / 2, y: g.size.height * 0.5 + 92)
                 }.scaleEffect(calm ? 1 : 1 + ramp(t, 3.2, 3.6) * 0.16).opacity(1 - ramp(t, 3.25, 3.6)).blur(radius: calm ? 0 : ramp(t, 3.25, 3.6) * 8)
-            }.ignoresSafeArea()
+            }.ignoresSafeArea().onChange(of: tl.date) { _, _ in beat(t) }
         }
         .contentShape(Rectangle()).onTapGesture(perform: finish).accessibilityLabel("STUDIOLAB is starting")
-        .onAppear { start = Date(); let e = calm ? 0.5 : 1.0; for (d, f) in [(0.78, 0.5), (1.9, 1.0)] where !calm { DispatchQueue.main.asyncAfter(deadline: .now() + d) { if !over { f < 1 ? Haptic.light() : Haptic.medium() } } }; DispatchQueue.main.asyncAfter(deadline: .now() + (Self.length - 0.12) * e, execute: finish) }
+    }
+    private func beat(_ t: Double) {
+        if clock.felt == 0 && t > 0.05 { clock.felt = 1; Chime.shared.play() }
+        if clock.felt == 1 && t > 0.78 { clock.felt = 2; if !calm { Haptic.light() } }
+        if clock.felt == 2 && t > 1.88 { clock.felt = 3; if !calm { Haptic.medium() } }
+        if t > Self.length - 0.12 { finish() }
     }
     private func finish() { guard !over else { return }; over = true; done() }
     private func draw(_ c: inout GraphicsContext, _ s: CGSize, _ t: Double) {

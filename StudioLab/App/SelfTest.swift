@@ -7,12 +7,12 @@ enum SelfTest {
     static func log(_ s: String) { let u = dir.appendingPathComponent("log.txt"), d = Data((s + "\n").utf8); if let h = try? FileHandle(forWritingTo: u) { _ = try? h.seekToEnd(); try? h.write(contentsOf: d); try? h.close() } else { try? d.write(to: u) } }
     private static func check(_ n: String, _ ok: Bool, _ x: String = "") { log((ok ? "OK  " : "NO  ") + n + (x.isEmpty ? "" : "  " + x)) }
     private static func wait(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
-    private static func shot(_ n: String) async { let d = dir.appendingPathComponent("shot-done"); try? FileManager.default.removeItem(at: d); try? Data(n.utf8).write(to: dir.appendingPathComponent("shot-want")); for _ in 0..<80 { await wait(0.1); if FileManager.default.fileExists(atPath: d.path) { break } } }
+    private static func shot(_ n: String) async { let d = dir.appendingPathComponent("shot-done"); try? FileManager.default.removeItem(at: d); try? Data(n.utf8).write(to: dir.appendingPathComponent("shot-want")); for _ in 0..<600 { await wait(0.1); if FileManager.default.fileExists(atPath: d.path) { break } } }
     static func run(_ app: AppState) {
         guard ProcessInfo.processInfo.environment["SL_TEST"] == "1", !on else { return }; on = true
         Task { @MainActor in
             app.welcome = false; func sheet(_ s: String) { NotificationCenter.default.post(name: .openSheet, object: s) }
-            await wait(4.6); check("startup animation ends", !app.splash); check("catalog", Catalog.effects.count == 119, "\(Catalog.effects.count)"); check("presets", PresetStore.shared.factory.count >= 30 && PresetStore.shared.synths.count >= 14); await wait(1); await shot("01-start")
+            for _ in 0..<600 { await wait(0.1); if !app.splash { break } }; await wait(0.5); check("startup animation ends", !app.splash); check("catalog", Catalog.effects.count == 119, "\(Catalog.effects.count)"); check("presets", PresetStore.shared.factory.count >= 30 && PresetStore.shared.synths.count >= 14); await wait(1); await shot("01-start")
             app.create(Demo.build()); await wait(0.9); await shot("02-loading"); for _ in 0..<100 { if app.session != nil { break }; await wait(0.1) }
             guard let s = app.session else { check("project opens", false, app.alert ?? ""); log("END"); return }; check("project opens", true); await wait(1.2); await shot("03-studio")
             s.seek(16); s.playPause(); await wait(2.5); let m = s.live.meters[Project.masterID]; check("plays", s.live.beat > 18, "beat \(s.live.beat)"); check("sound reaches the master", (m?.hold ?? 0) > 0.05, "\(m?.hold ?? 0)"); check("engine load", s.live.load < 0.9, "\(s.live.load)"); await shot("04-playing")
