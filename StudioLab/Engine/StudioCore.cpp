@@ -38,6 +38,7 @@ void sl_ir(SLEngine* h, int id, const float* d, int n, int c) { if (Proc* x = in
 void sl_pad(SLEngine* h, int id, int k, int m, const float* v, int c) { auto s = dynamic_cast<Sampler*>(inst(E, id)); if (!s || k < 0 || k > 15) return; for (int i = 0; i < c && i < Sampler::PP; i++) s->pads[k].v[i] = v[i]; auto i = E.media.find(m); s->pads[k].media = i == E.media.end() ? nullptr : i->second.get(); }
 int sl_pad_hits(SLEngine* h, int id, int k) { auto s = dynamic_cast<Sampler*>(inst(E, id)); return s && k >= 0 && k < 16 ? s->hit[k].load() : 0; }
 void sl_play(SLEngine* h, double b, int ci, bool rec) { E.post({7, 0, ci, 0, 0}); E.post({6, 0, rec, 0, 0}); E.post({0, b, 0, 0, 0}); }
+void sl_record(SLEngine* h, bool on) { E.post({6, 0, on, 0, 0}); }
 void sl_stop(SLEngine* h) { E.post({1, 0, 0, 0, 0}); }
 void sl_seek(SLEngine* h, double b) { E.post({2, b, 0, 0, 0}); }
 void sl_loop(SLEngine* h, bool on, double a, double b) { E.post({3, a, on, 0, (float)(b - a)}); }

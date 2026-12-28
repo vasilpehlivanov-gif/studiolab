@@ -11,7 +11,7 @@ final class Core {
 
 /// Turns the project document into the core's mixer graph. Playback and export both go through here, so they always match.
 enum Compiler {
-    struct Options { var only: Set<Int>? = nil; var includeReference = false; var pattern: (track: Int, clip: Int)? = nil; var soloFree = false }
+    struct Options { var only: Set<Int>? = nil; var includeReference = false; var pattern: (track: Int, clip: Int)? = nil; var soloFree = false; var looper: Double? = nil }
 
     static func media(_ id: Int, _ core: Core, _ store: MediaStore) -> Bool {
         if core.known.contains(id) { return true }
@@ -28,12 +28,15 @@ enum Compiler {
         var after: [() -> Void] = []
         for t in p.tracks + [p.master] {
             let id = Int32(t.id)
-            for i in t.inserts { sl_insert(h, id, Int32(i.id), i.plugin, Int32(i.keyTrack ?? -1)); after.append { apply(i, core, store) } }
+            let ice = t.frozen != nil && o.pattern == nil && o.looper == nil
+            for i in t.inserts where !ice { sl_insert(h, id, Int32(i.id), i.plugin, Int32(i.keyTrack ?? -1)); after.append { apply(i, core, store) } }
             if t.kind != .master { sl_route(h, id, Int32(t.kind == .reference ? Project.outputID : p[track: t.output] == nil ? Project.masterID : t.output)) }
             for s in t.sends { sl_send(h, id, Int32(s.id), Int32(s.to), s.db, s.pre) }
-            if let i = t.instrument { sl_instrument(h, id, Int32(i.id), i.plugin); after.append { apply(i, core, store); for (k, pad) in t.pads.enumerated() { applyPad(i.id, k, pad, core, store) } } }
+            if let i = t.instrument, !ice { sl_instrument(h, id, Int32(i.id), i.plugin); after.append { apply(i, core, store); for (k, pad) in t.pads.enumerated() { applyPad(i.id, k, pad, core, store) } } }
             let audible = o.only == nil || o.only!.contains(t.id) || !t.isSource
-            for c in t.clips where !c.mute && audible {
+            if ice, let z = t.frozen, audible, media(z, core, store), let f = store[z] { sl_clip(h, id, Int32(z), 0, 0, f.frames, 0, 0, 0, 0, 0) }
+            if let beats = o.looper { if t.looper == true { for c in t.clips where !c.mute { if let m = c.media, media(m, core, store) { sl_clip(h, id, Int32(m), 0, c.offset, Int64(beats * spb), c.gain, 96, 96, 1, c.loop > 0 ? c.loop : c.length) } } }; continue }
+            for c in t.clips where !c.mute && audible && !ice {
                 if let pt = o.pattern { if pt.track != t.id || pt.clip != c.id { continue } }
                 if c.isMidi { notes(c, id, h, o.pattern != nil) }
                 else if !c.comp.isEmpty && !c.takes.isEmpty {
@@ -42,12 +45,12 @@ enum Compiler {
                         sl_clip(h, id, Int32(tk.media), c.start + Double(a) / spb, tk.offset + a, e - a, c.gain, k == 0 ? max(c.fadeIn, 96) : x * 2, k + 1 == c.comp.count ? max(c.fadeOut, 96) : x * 2, 1, 0) }
                 } else if let m = c.media, media(m, core, store) { sl_clip(h, id, Int32(m), c.start, c.offset, c.length, c.gain, c.fadeIn, c.fadeOut, Int32(c.fadeCurve), c.loop) }
             }
-            if o.pattern == nil { for l in t.lanes where l.on && !l.points.isEmpty { lane(l, t, h) } }
+            if o.pattern == nil { for l in t.lanes where l.on && !l.points.isEmpty { if ice, case .param = l.target { continue }; lane(l, t, h) } }
         }
         sl_commit(h); after.forEach { $0() }
         for t in p.tracks + [p.master] { levels(t, h, forceUnsolo: o.soloFree, hideReference: !o.includeReference) }
         sl_gain(h, Int32(Project.outputID), 0)
-        if o.pattern != nil, let pt = o.pattern, let c = p[track: pt.track]?.clips.first(where: { $0.id == pt.clip }) { sl_loop(h, true, 0, max(1, c.loopBeats > 0 ? c.loopBeats : c.lengthBeats)) } else { sl_loop(h, p.loopOn, p.loopStart, p.loopEnd) }
+        if let b = o.looper { sl_loop(h, true, 0, b) } else if let pt = o.pattern, let c = p[track: pt.track]?.clips.first(where: { $0.id == pt.clip }) { sl_loop(h, true, 0, max(1, c.loopBeats > 0 ? c.loopBeats : c.lengthBeats)) } else { sl_loop(h, p.loopOn, p.loopStart, p.loopEnd) }
     }
     static func levels(_ t: Track, _ h: OpaquePointer, forceUnsolo: Bool = false, hideReference: Bool = true) {
         let id = Int32(t.id); sl_gain(h, id, t.gain); sl_pan(h, id, t.pan)

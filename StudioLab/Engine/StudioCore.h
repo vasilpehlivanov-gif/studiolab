@@ -44,6 +44,7 @@ int sl_pad_hits(SLEngine *_Nonnull, int instance, int pad);
 // transport
 void sl_play(SLEngine *_Nonnull, double beat, int countInBeats, bool record);
 void sl_stop(SLEngine *_Nonnull);
+void sl_record(SLEngine *_Nonnull, bool on);                            // punch in or out while playing
 void sl_seek(SLEngine *_Nonnull, double beat);
 void sl_loop(SLEngine *_Nonnull, bool on, double start, double end);
 void sl_metronome(SLEngine *_Nonnull, bool on, float db);

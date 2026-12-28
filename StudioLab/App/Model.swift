@@ -27,6 +27,7 @@ struct Project: Codable, Identifiable, Equatable {
     var nextID = 1000
     var pinned = false
     var notes = ""
+    var looperBars: Int?
 
     mutating func newID() -> Int { nextID += 1; return nextID }
     func index(_ id: Int) -> Int? { tracks.firstIndex { $0.id == id } }
@@ -67,6 +68,8 @@ struct Track: Codable, Identifiable, Equatable {
     var lanes: [Lane] = []
     var preset: String?
     var stereoInput = false
+    var looper: Bool?                          // a layer of the Looper
+    var frozen: Int?                           // rendered audio that stands in for clips and effects
     var isSource: Bool { kind == .audio || kind == .instrument || kind == .drums }
     var playsNotes: Bool { kind == .instrument || kind == .drums }
 }

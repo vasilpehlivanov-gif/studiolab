@@ -26,6 +26,8 @@ final class Session: ObservableObject {
     @Published var toast: String?
     @Published var task: String?
     @Published var pattern: (track: Int, clip: Int)?
+    @Published var looping = false
+    @Published var writing = false { didSet { if writing { say("Move any control while the song plays to record it") } } }
     @Published var metronome: Bool { didSet { UserDefaults.standard.set(metronome, forKey: "metronome"); pushMetro() } }
     @Published var countIn: Bool { didSet { UserDefaults.standard.set(countIn, forKey: "countIn") } }
     @Published var abReference = false
@@ -34,7 +36,7 @@ final class Session: ObservableObject {
     @Published private(set) var undoName = ""
     let url: URL, core: Core, media: MediaStore, live = Live()
     var recorder: Recorder?
-    private(set) var recTrack: Int?
+    var recTrack: Int?
     private var recMedia = 0, recFile = "", recFrom = 0.0
     private var undoStack: [(String, Project)] = [], redoStack: [(String, Project)] = []
     private var coalesce = "", coalesceAt = Date.distantPast
@@ -78,6 +80,7 @@ final class Session: ObservableObject {
     /// One entry point for every edit. Repeated edits with the same key within a second become one undo step.
     func edit(_ name: String, key: String = "", sync: Sync = .graph, _ f: (inout Project) -> Void) {
         let old = project; f(&project); guard project != old else { return }
+        for i in project.tracks.indices { if let z = project.tracks[i].frozen, let o = old[track: project.tracks[i].id], o.frozen == z, o.clips != project.tracks[i].clips || o.inserts != project.tracks[i].inserts || o.instrument != project.tracks[i].instrument || o.pads != project.tracks[i].pads || old.bpm != project.bpm { project.tracks[i].frozen = nil; toast = "\(o.name) was unfrozen so your change is heard" } }
         if key.isEmpty || key != coalesce || Date().timeIntervalSince(coalesceAt) > 1 { undoStack.append((name, old)); if undoStack.count > 120 { undoStack.removeFirst() } }
         coalesce = key; coalesceAt = Date(); redoStack = []; marks(); if sync == .graph { rebuild() }; touch()
     }
@@ -85,7 +88,7 @@ final class Session: ObservableObject {
     func undo() { guard !recording, let (n, p) = undoStack.popLast() else { return }; redoStack.append((n, project)); project = keep(p); coalesce = ""; marks(); rebuild(); touch(); say("Undid \(n.lowercased())"); Haptic.light() }
     func redo() { guard !recording, let (n, p) = redoStack.popLast() else { return }; undoStack.append((n, project)); project = keep(p); coalesce = ""; marks(); rebuild(); touch(); say("Redid \(n.lowercased())"); Haptic.light() }
     private func keep(_ p: Project) -> Project { var q = p; q.nextID = max(p.nextID, project.nextID); for m in project.media where !q.media.contains(where: { $0.id == m.id }) { q.media.append(m) }; return q }
-    func rebuild() { Compiler.build(project, core: core, media: media, .init(includeReference: abReference, pattern: pattern)); if abReference { applyAB() } }
+    func rebuild() { Compiler.build(project, core: core, media: media, .init(includeReference: abReference, pattern: pattern, looper: looping ? looperBeats : nil)); if abReference { applyAB() } }
     func say(_ s: String) { toast = s }
 
     subscript(track id: Int?) -> Track? { id.flatMap { project[track: $0] } }
@@ -96,12 +99,12 @@ final class Session: ObservableObject {
     func editClip(_ id: Int, _ name: String, key: String = "", _ f: @escaping (inout Clip) -> Void) { edit(name, key: key.isEmpty ? "" : "\(key)-\(id)") { p in for i in p.tracks.indices { if let k = p.tracks[i].clips.firstIndex(where: { $0.id == id }) { f(&p.tracks[i].clips[k]); return } } } }
 
     // Continuous controls talk to the core directly, without a rebuild.
-    func setGain(_ id: Int, _ v: Float) { editTrack(id, "Volume", key: "gain", sync: .none) { $0.gain = v }; sl_gain(core.h, Int32(id), v) }
-    func setPan(_ id: Int, _ v: Float) { editTrack(id, "Pan", key: "pan", sync: .none) { $0.pan = v }; sl_pan(core.h, Int32(id), v) }
+    func setGain(_ id: Int, _ v: Float) { write(id, .gain, v); editTrack(id, "Volume", key: "gain", sync: .none) { $0.gain = v }; sl_gain(core.h, Int32(id), v) }
+    func setPan(_ id: Int, _ v: Float) { write(id, .pan, v); editTrack(id, "Pan", key: "pan", sync: .none) { $0.pan = v }; sl_pan(core.h, Int32(id), v) }
     func toggle(_ id: Int, _ k: WritableKeyPath<Track, Bool>, _ name: String) { editTrack(id, name, sync: .none) { $0[keyPath: k].toggle() }; if let t = project[track: id] { Compiler.levels(t, core.h, hideReference: !abReference) }; Haptic.light() }
-    func setSend(_ t: Int, _ s: Int, _ db: Float) { editTrack(t, "Send level", key: "send\(s)", sync: .none) { t in if let i = t.sends.firstIndex(where: { $0.id == s }) { t.sends[i].db = db } }; sl_send_level(core.h, Int32(s), db) }
+    func setSend(_ t: Int, _ s: Int, _ db: Float) { write(t, .send(s), db); editTrack(t, "Send level", key: "send\(s)", sync: .none) { t in if let i = t.sends.firstIndex(where: { $0.id == s }) { t.sends[i].db = db } }; sl_send_level(core.h, Int32(s), db) }
     func setParam(_ t: Int, _ i: Int, _ d: PluginDesc, _ k: Int, _ v: Float) {
-        guard d.params.indices.contains(k) else { return }; let id = d.params[k].id
+        guard d.params.indices.contains(k) else { return }; let id = d.params[k].id; write(t, .param(insert: i, id: id), v)
         editTrack(t, d.params[k].name, key: "\(i)\(id)", sync: .none) { t in if t.instrument?.id == i { t.instrument?.params[id] = v } else if let n = t.inserts.firstIndex(where: { $0.id == i }) { t.inserts[n].params[id] = v } }; sl_param(core.h, Int32(i), Int32(k), v)
     }
     func setBypass(_ t: Int, _ i: Int, _ on: Bool) { editTrack(t, on ? "Bypass" : "Enable effect", sync: .none) { t in if let n = t.inserts.firstIndex(where: { $0.id == i }) { t.inserts[n].bypass = on } }; sl_bypass(core.h, Int32(i), on); Haptic.light() }
@@ -223,6 +226,20 @@ final class Session: ObservableObject {
     func setCycle(_ a: Double, _ b: Double) { edit("Loop range", key: "cycle", sync: .none) { $0.loopStart = max(0, min(a, b)); $0.loopEnd = max($0.loopStart + 0.25, max(a, b)); $0.loopOn = true }; sl_loop(core.h, true, project.loopStart, project.loopEnd) }
     func setPattern(_ t: Int, _ c: Int) { pause(); pattern = (t, c); rebuild(); seek(0) }
     func clearPattern() { guard pattern != nil else { return }; pause(); pattern = nil; rebuild() }
+    var looperBeats: Double { Double((project.looperBars ?? 2) * project.beatsPerBar) }
+    func setLooping(_ on: Bool) { guard looping != on else { return }; pause(); pattern = nil; looping = on; rebuild(); seek(0) }
+    /// Live automation: while armed and playing, every control you move writes points at the playhead.
+    private func write(_ t: Int, _ g: Lane.Target, _ v: Float) {
+        guard writing, playing, pattern == nil, !looping, project[track: t] != nil else { return }; let b = (live.beat * 16).rounded() / 16
+        edit("Record automation", key: "write\(t)") { p in guard var tr = p[track: t] else { return }; let k: Int; if let i = tr.lanes.firstIndex(where: { $0.target == g }) { k = i } else { tr.lanes.append(Lane(id: p.newID(), target: g)); k = tr.lanes.count - 1 }; tr.lanes[k].points.removeAll { $0.beat >= b - 0.2 && $0.beat < b + 0.06 && $0.beat != 0 || $0.beat == b }; tr.lanes[k].points.append(.init(id: p.newID(), beat: b, value: v)); tr.lanes[k].points.sort { $0.beat < $1.beat }; p[track: t] = tr }
+    }
+    /// Renders a track with its effects, then plays the render. Saves battery; unfreeze brings everything back.
+    func freeze(_ id: Int) {
+        guard let t = project[track: id] else { return }; if t.frozen != nil { editTrack(id, "Unfreeze") { $0.frozen = nil }; return }
+        guard !t.clips.isEmpty else { say("There's nothing on this track to freeze."); return }; pause(); task = "Freezing \(t.name)"; project.nextID += 1; let nid = project.nextID; var q = project; q.loopOn = false; q.master.inserts = []; q.master.gain = 0; q.master.pan = 0; q.master.lanes = []; for i in q.tracks.indices where q.tracks[i].id == id { q.tracks[i].gain = 0; q.tracks[i].pan = 0; q.tracks[i].mute = false; q.tracks[i].sends = []; q.tracks[i].output = Project.masterID; q.tracks[i].polarity = false; q.tracks[i].lanes.removeAll { if case .param = $0.target { return false }; return true } }; for i in q.tracks.indices where q.tracks[i].id != id { q.tracks[i].mute = true; q.tracks[i].frozen = nil }
+        work.async { [media] in let c = Core(rate: q.sampleRate); Compiler.build(q, core: c, media: media, .init(soloFree: true)); let total = Int((q.endBeat * 60 / q.bpm + 4) * q.sampleRate); var out = [Float](); out.reserveCapacity(total * 2); var l = [Float](repeating: 0, count: 512), r = l, skip = Int(sl_latency(c.h)); sl_play(c.h, 0, 0, false); while out.count < total * 2 { sl_render(c.h, &l, &r, 512); for i in 0..<512 { if skip > 0 { skip -= 1 } else { out.append(l[i]); out.append(r[i]) } } }
+            let ref = try? media.store(out, frames: Int64(out.count / 2), channels: 2, rate: q.sampleRate, id: nid, name: "\(t.name) frozen"); DispatchQueue.main.async { self.task = nil; guard let ref else { self.say("There wasn't enough space to freeze this track."); return }; self.edit("Freeze") { p in p.media.append(ref); if var x = p[track: id] { x.frozen = ref.id; p[track: id] = x } }; Haptic.success() } }
+    }
     func strike(_ t: Int, _ n: Int, _ v: Float) { sl_live_note(core.h, Int32(t), Int32(n), v) }
     func addMarker() { edit("Marker", sync: .none) { p in p.markers.append(Marker(id: p.newID(), beat: self.live.beat.rounded(), name: "Part \(p.markers.count + 1)")) }; Haptic.light() }
     func setTempo(_ b: Double) { edit("Tempo", key: "bpm") { $0.bpm = min(300, max(40, b)) } }
@@ -231,7 +248,7 @@ final class Session: ObservableObject {
     func record() {
         if recording { stop(); return }
         if !AudioHost.micAllowed { AudioHost.askMic { ok in if ok { self.record() } else { self.say("STUDIOLAB needs the microphone to record. Turn it on in Settings, under Privacy, Microphone.") } }; return }
-        clearPattern(); var tid = track?.kind == .audio ? trackID : project.tracks.first { $0.kind == .audio && $0.armed }?.id
+        setLooping(false); clearPattern(); var tid = track?.kind == .audio ? trackID : project.tracks.first { $0.kind == .audio && $0.armed }?.id
         if tid == nil { tid = project.tracks.first { $0.kind == .audio && $0.clips.isEmpty }?.id ?? addTrack(.audio) }
         guard let t = tid else { return }; trackID = t
         do {

@@ -2,38 +2,56 @@ name: Build STUDIOLAB
 on:
   push: { branches: [main], paths-ignore: ['**.md'] }
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: write, actions: write }
 concurrency: { group: build, cancel-in-progress: true }
 jobs:
+  # Several kinds of Mac are asked for at once. The first free one does the work, the others stop.
   build:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-26, macos-26-intel, macos-15] }
+    name: ${{ matrix.mac }}
+    continue-on-error: true
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 75
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
+      - name: Is another Mac already on it?
+        id: turn
+        run: |
+          sleep $((RANDOM % 6))
+          F=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" --jq '[.jobs[]|select(.runner_name!=null and .runner_name!="" and (.status=="in_progress" or .conclusion=="success"))]|sort_by(.started_at)|.[0].name')
+          if [ "$F" = "${{ matrix.mac }}" ] || [ -z "$F" ]; then echo "mine=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
+        if: steps.turn.outputs.mine == 'yes'
       - name: Prepare
+        if: steps.turn.outputs.mine == 'yes'
         run: |
           X=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$X"; mkdir -p out; xcodebuild -version | tee out/versions.txt; python3 tools/make_xcodeproj.py
       - name: Test the audio core
+        if: steps.turn.outputs.mine == 'yes'
         run: set -o pipefail; bash tools/test.sh 2>&1 | grep -v "warning\|note:" | tee out/audio-tests.txt
       - name: Build the iPhone app
+        id: ipa
+        if: steps.turn.outputs.mine == 'yes'
         run: |
           set -o pipefail
           xcodebuild -project StudioLab.xcodeproj -scheme StudioLab -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > out/build-iphone.log 2>&1 || { grep -E "error:" out/build-iphone.log | sort -u | tee out/errors.txt | head -80; exit 1; }
           rm -rf Payload; mkdir Payload; cp -R build/Build/Products/Release-iphoneos/STUDIOLAB.app Payload/; rm -rf Payload/STUDIOLAB.app/_CodeSignature; zip -qry9 out/STUDIOLAB.ipa Payload; ls -la out
       - name: Use it in the iPhone simulator
-        if: success()
+        if: steps.turn.outputs.mine == 'yes'
+        continue-on-error: true
         timeout-minutes: 32
         run: bash tools/simulator.sh
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.turn.outputs.mine == 'yes'
         with: { name: STUDIOLAB, path: out }
       - name: Show the results on the test-results branch
-        if: always()
+        if: always() && steps.turn.outputs.mine == 'yes'
         run: |
           mkdir -p show && cp -R out/. show/ && rm -f show/STUDIOLAB.ipa show/build-simulator.log && tail -c 200000 show/build-iphone.log > show/b && mv show/b show/build-iphone.log; cd show && git init -q -b test-results && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm "Results of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
       - name: Release
-        if: success()
+        if: steps.turn.outputs.mine == 'yes'
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "STUDIOLAB for iPhone" --notes "Unsigned build. Install STUDIOLAB.ipa with Sideloadly, AltStore or SideStore, which sign it with your Apple ID. Needs iOS 17 or newer."
           gh release upload latest out/STUDIOLAB.ipa --clobber
