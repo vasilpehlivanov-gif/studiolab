@@ -121,7 +121,7 @@ enum Demo {
         let pd = Session.insertTrack(&p, .instrument, name: "Pad", synth: s("Super Pad")); var a: [Note] = []; for (i, c) in [[53, 56, 60], [49, 53, 56], [56, 60, 63], [51, 55, 58]].enumerated() { for x in c { a.append(n(Double(i) * 4, 3.95, x, 0.55)) } }; clip(pd, "Chords", 0, 64, 16, a)
         let fx = Session.insertTrack(&p, .fxReturn, name: "Hall"); p[track: fx]?.inserts = [Insert(id: p.newID(), plugin: "rev.hall", params: ["mix": 100, "decay": 3.6])]
         func set(_ t: Int, _ g: Float, _ pr: String?, _ send: Float?) { p[track: t]?.gain = g; if let pr, let c = PresetStore.shared.factory.first(where: { $0.name == pr }) { let i = c.chain.map { Insert(id: p.newID(), plugin: $0.plugin, params: $0.params) }; p[track: t]?.inserts = i; p[track: t]?.preset = pr }; if let send { let q = Send(id: p.newID(), to: fx, db: send); p[track: t]?.sends = [q] } }
-        set(dr, -3, "Punchy Drum Bus", -24); set(ba, -6, "808 Hard", nil); set(ld, -13, "Wide Synth", -14); set(pd, -15, nil, -16)
+        set(dr, -4, "Punchy Drum Bus", -24); set(ba, -6, "808 Hard", nil); set(ld, -4, "Wide Synth", -14); set(pd, -7, nil, -16)
         let sc = Insert(id: p.newID(), plugin: "comp.side", params: ["thr": -30, "ratio": 5, "rel": 160], keyTrack: dr); p[track: pd]?.inserts = [sc]
         let f = Insert(id: p.newID(), plugin: "flt.lp", params: ["freq": 18000, "slope": 1]); p[track: ld]?.inserts.append(f)
         let sweep = Lane(id: p.newID(), target: .param(insert: f.id, id: "freq"), points: [.init(id: p.newID(), beat: 0, value: 500, shape: 3), .init(id: p.newID(), beat: 16, value: 18000), .init(id: p.newID(), beat: 64, value: 18000)]); p[track: ld]?.lanes = [sweep]
