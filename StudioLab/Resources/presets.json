@@ -1,0 +1,2048 @@
+{
+ "chains": [
+  {
+   "name": "Clean Rap",
+   "group": "Vocal",
+   "info": "Forward, clear lead with steady level and controlled sibilance.",
+   "source": "Vocal",
+   "tags": [
+    "rap",
+    "clean",
+    "lead"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 95,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 280,
+      "g2": -3,
+      "q2": 1.1,
+      "f4": 3200,
+      "g4": 2,
+      "q4": 0.9,
+      "f6": 11000,
+      "g6": 2,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -24,
+      "ratio": 3.5,
+      "att": 5,
+      "rel": 90,
+      "gain": 5
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 7
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 0.8,
+      "mix": 7,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Underground Trap",
+   "group": "Vocal",
+   "info": "Hard-tuned, dense and slightly gritty, with dark echoes behind it.",
+   "source": "Vocal",
+   "tags": [
+    "trap",
+    "tuned",
+    "dark"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 120,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 4,
+      "human": 0,
+      "form": 0,
+      "amt": 100,
+      "trans": 10
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 16,
+      "ratio": 1,
+      "att": 120,
+      "rel": 180,
+      "out": -8,
+      "mix": 100
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 320,
+      "g2": -4,
+      "q2": 1,
+      "f4": 2800,
+      "g4": 3,
+      "q4": 0.8,
+      "f6": 10000,
+      "g6": 3,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -33,
+      "red": 9
+     }
+    },
+    {
+     "plugin": "sat.tube",
+     "params": {
+      "drive": 7,
+      "bias": 45,
+      "mix": 45
+     }
+    },
+    {
+     "plugin": "dly.ping",
+     "params": {
+      "sync": 4,
+      "fb": 28,
+      "mix": 14,
+      "filt": 2800,
+      "duck": 45
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 1.5,
+      "mix": 14,
+      "pre": 22,
+      "lo": 260,
+      "hi": 7000
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aggressive Trap",
+   "group": "Vocal",
+   "info": "In-your-face midrange with fast compression and a short room.",
+   "source": "Vocal",
+   "tags": [
+    "trap",
+    "loud"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 130,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 6,
+      "human": 0,
+      "form": 0,
+      "amt": 100
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 22,
+      "ratio": 3,
+      "att": 60,
+      "rel": 90,
+      "out": -13,
+      "mix": 85
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f3": 1100,
+      "g3": 2.5,
+      "q3": 0.8,
+      "f4": 3600,
+      "g4": 4,
+      "q4": 0.9
+     }
+    },
+    {
+     "plugin": "dst.over",
+     "params": {
+      "drive": 12,
+      "tone": 62,
+      "mix": 22
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -31,
+      "red": 10
+     }
+    },
+    {
+     "plugin": "rev.room",
+     "params": {
+      "size": 25,
+      "decay": 0.4,
+      "mix": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "Melodic Rap",
+   "group": "Vocal",
+   "info": "Smooth tuned lead sitting in a wide, soft space.",
+   "source": "Vocal",
+   "tags": [
+    "melodic",
+    "tuned"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 95,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 18,
+      "human": 25,
+      "form": 0,
+      "amt": 100,
+      "vib": 35
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -26,
+      "ratio": 3,
+      "att": 8,
+      "rel": 130,
+      "gain": 5
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 260,
+      "g2": -3,
+      "q2": 1,
+      "f5": 6500,
+      "g5": 2,
+      "q5": 0.8,
+      "f6": 12000,
+      "g6": 3,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 7
+     }
+    },
+    {
+     "plugin": "vox.double",
+     "params": {
+      "lvl": -13,
+      "det": 8
+     }
+    },
+    {
+     "plugin": "dly.ping",
+     "params": {
+      "sync": 4,
+      "fb": 30,
+      "mix": 13,
+      "filt": 4200,
+      "duck": 45
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 2.2,
+      "mix": 18,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Hyperpop",
+   "group": "Vocal",
+   "info": "Tiny, glassy and perfectly tuned, with sparkle and width.",
+   "source": "Vocal",
+   "tags": [
+    "hyperpop",
+    "tuned",
+    "bright"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 170,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 0,
+      "human": 0,
+      "form": 3,
+      "amt": 100,
+      "trans": 0
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 20,
+      "ratio": 2,
+      "att": 120,
+      "rel": 180,
+      "out": -12,
+      "mix": 100
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 400,
+      "g2": -3,
+      "q2": 1,
+      "f5": 7000,
+      "g5": 3,
+      "q5": 0.8,
+      "f6": 13000,
+      "g6": 5,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 7600,
+      "thr": -33,
+      "red": 10
+     }
+    },
+    {
+     "plugin": "vox.excite",
+     "params": {
+      "amt": 45,
+      "type": 2
+     }
+    },
+    {
+     "plugin": "mod.chorus",
+     "params": {
+      "mix": 22,
+      "rate": 0.9
+     }
+    },
+    {
+     "plugin": "rev.shim",
+     "params": {
+      "mix": 12,
+      "decay": 2.6,
+      "fb": 40
+     }
+    }
+   ]
+  },
+  {
+   "name": "Rage",
+   "group": "Vocal",
+   "info": "Distorted, wide and tuned for synth-heavy beats.",
+   "source": "Vocal",
+   "tags": [
+    "rage",
+    "loud",
+    "tuned"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 140,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 2,
+      "human": 0,
+      "form": 0,
+      "amt": 100,
+      "trans": 0
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 24,
+      "ratio": 4,
+      "att": 120,
+      "rel": 180,
+      "out": -15,
+      "mix": 80
+     }
+    },
+    {
+     "plugin": "dst.multi",
+     "params": {
+      "alg": 0,
+      "drive": 16,
+      "curve": 70,
+      "pre": 250,
+      "post": 7000,
+      "mix": 30
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f3": 900,
+      "g3": -2,
+      "q3": 1,
+      "f4": 3000,
+      "g4": 4,
+      "q4": 0.8,
+      "f6": 10000,
+      "g6": 2,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -30,
+      "red": 10
+     }
+    },
+    {
+     "plugin": "vox.double",
+     "params": {
+      "lvl": -10,
+      "det": 14,
+      "pan": 100
+     }
+    },
+    {
+     "plugin": "dly.ping",
+     "params": {
+      "sync": 4,
+      "fb": 38,
+      "mix": 18,
+      "filt": 3500,
+      "duck": 45
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 1.8,
+      "mix": 16,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dark Vocals",
+   "group": "Vocal",
+   "info": "Low, smooth and moody, with the top rolled away.",
+   "source": "Vocal",
+   "tags": [
+    "dark"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 75,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 14,
+      "human": 10,
+      "form": -2,
+      "amt": 100
+     }
+    },
+    {
+     "plugin": "comp.opto",
+     "params": {
+      "sens": 55,
+      "out": 4
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f1": 140,
+      "g1": 2,
+      "q1": 0.7,
+      "f5": 7000,
+      "g5": -3,
+      "q5": 0.7,
+      "lp": 9500
+     }
+    },
+    {
+     "plugin": "sat.tape",
+     "params": {
+      "sat": 45,
+      "speed": 0
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 7
+     }
+    },
+    {
+     "plugin": "dly.tape",
+     "params": {
+      "sync": 3,
+      "fb": 35,
+      "mix": 14,
+      "filt": 2200
+     }
+    },
+    {
+     "plugin": "rev.hall",
+     "params": {
+      "decay": 3.4,
+      "mix": 16,
+      "damp": 3000
+     }
+    }
+   ]
+  },
+  {
+   "name": "Airy Vocals",
+   "group": "Vocal",
+   "info": "Breathy, light and floating.",
+   "source": "Vocal",
+   "tags": [
+    "airy",
+    "soft"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 160,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 30,
+      "human": 30,
+      "form": 0,
+      "amt": 100,
+      "vib": 40
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -28,
+      "ratio": 2.5,
+      "att": 12,
+      "rel": 160,
+      "gain": 5
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 300,
+      "g2": -4,
+      "q2": 0.9,
+      "f6": 12500,
+      "g6": 6,
+      "q6": 0.6
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 7800,
+      "thr": -36,
+      "red": 8
+     }
+    },
+    {
+     "plugin": "vox.excite",
+     "params": {
+      "amt": 30,
+      "type": 2,
+      "freq": 6000
+     }
+    },
+    {
+     "plugin": "rev.hall",
+     "params": {
+      "decay": 3.8,
+      "mix": 24,
+      "pre": 40
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bright Vocals",
+   "group": "Vocal",
+   "info": "Polished presence without harshness.",
+   "source": "Vocal",
+   "tags": [
+    "bright",
+    "clean"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 110,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -25,
+      "ratio": 3.5,
+      "att": 6,
+      "rel": 100,
+      "gain": 5
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 300,
+      "g2": -3,
+      "q2": 1,
+      "f4": 3500,
+      "g4": 2.5,
+      "q4": 0.8,
+      "f6": 11500,
+      "g6": 4,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.dyness",
+     "params": {
+      "max": 9
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 1.2,
+      "mix": 10,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deep Vocals",
+   "group": "Vocal",
+   "info": "Bigger voice with a low layer underneath.",
+   "source": "Vocal",
+   "tags": [
+    "deep",
+    "pitch"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 60,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.formant",
+     "params": {
+      "form": -3
+     }
+    },
+    {
+     "plugin": "vox.oct",
+     "params": {
+      "dir": 0,
+      "mix": 26
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -24,
+      "ratio": 3,
+      "att": 10,
+      "rel": 140,
+      "gain": 4
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f1": 120,
+      "g1": 2.5,
+      "q1": 0.7,
+      "f2": 350,
+      "g2": -2,
+      "q2": 1
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 6
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 1.4,
+      "mix": 9,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Phone Vocals",
+   "group": "Vocal",
+   "info": "Narrow band call with a touch of dirt.",
+   "source": "Vocal",
+   "tags": [
+    "phone",
+    "fx"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.phone",
+     "params": {
+      "lo": 420,
+      "hi": 3200,
+      "sat": 40,
+      "noise": 12
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -26,
+      "ratio": 5,
+      "att": 3,
+      "rel": 80,
+      "gain": 4
+     }
+    },
+    {
+     "plugin": "rev.room",
+     "params": {
+      "size": 12,
+      "decay": 0.25,
+      "mix": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "Distorted Vocals",
+   "group": "Vocal",
+   "info": "Blown-out and aggressive, still readable.",
+   "source": "Vocal",
+   "tags": [
+    "distorted",
+    "loud"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 180,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 22,
+      "ratio": 3,
+      "att": 120,
+      "rel": 180,
+      "out": -12,
+      "mix": 100
+     }
+    },
+    {
+     "plugin": "dst.multi",
+     "params": {
+      "alg": 3,
+      "drive": 26,
+      "curve": 60,
+      "pre": 300,
+      "post": 5500,
+      "mix": 65
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f4": 2600,
+      "g4": 3,
+      "q4": 0.8,
+      "f5": 6500,
+      "g5": -3,
+      "q5": 0.9
+     }
+    },
+    {
+     "plugin": "dyn.gate",
+     "params": {
+      "thr": -38,
+      "rel": 120
+     }
+    },
+    {
+     "plugin": "rev.room",
+     "params": {
+      "size": 30,
+      "decay": 0.5,
+      "mix": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "Lo-Fi Vocals",
+   "group": "Vocal",
+   "info": "Old tape, narrow top and gentle wobble.",
+   "source": "Vocal",
+   "tags": [
+    "lofi"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 140,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -26,
+      "ratio": 3,
+      "att": 12,
+      "rel": 150,
+      "gain": 4
+     }
+    },
+    {
+     "plugin": "lo.wow",
+     "params": {
+      "wd": 22,
+      "fd": 14
+     }
+    },
+    {
+     "plugin": "sat.tape",
+     "params": {
+      "sat": 60,
+      "speed": 0
+     }
+    },
+    {
+     "plugin": "flt.lp",
+     "params": {
+      "freq": 6200,
+      "slope": 0
+     }
+    },
+    {
+     "plugin": "lo.vinyl",
+     "params": {
+      "noise": 18,
+      "crk": 22,
+      "pop": 6
+     }
+    },
+    {
+     "plugin": "rev.room",
+     "params": {
+      "size": 35,
+      "decay": 0.6,
+      "mix": 12
+     }
+    }
+   ]
+  },
+  {
+   "name": "Adlibs",
+   "group": "Vocal",
+   "info": "Filtered, wide and pushed back behind the lead.",
+   "source": "Vocal",
+   "tags": [
+    "adlib",
+    "wide"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 320,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 3,
+      "human": 0,
+      "form": 0,
+      "amt": 100
+     }
+    },
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 18,
+      "ratio": 2,
+      "att": 120,
+      "rel": 180,
+      "out": -12,
+      "mix": 100
+     }
+    },
+    {
+     "plugin": "flt.lp",
+     "params": {
+      "freq": 7500,
+      "slope": 0
+     }
+    },
+    {
+     "plugin": "vox.double",
+     "params": {
+      "lvl": -6,
+      "pan": 100,
+      "det": 12
+     }
+    },
+    {
+     "plugin": "dly.ping",
+     "params": {
+      "sync": 5,
+      "fb": 45,
+      "mix": 26,
+      "filt": 3200,
+      "duck": 0
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 2.4,
+      "mix": 26,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    },
+    {
+     "plugin": "ste.wide",
+     "params": {
+      "width": 150
+     }
+    }
+   ]
+  },
+  {
+   "name": "Doubles",
+   "group": "Vocal",
+   "info": "Tight and tucked, made for a second recording under the lead.",
+   "source": "Vocal",
+   "tags": [
+    "double"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 180,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 5,
+      "human": 0,
+      "form": 0,
+      "amt": 100
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -30,
+      "ratio": 5,
+      "att": 2,
+      "rel": 70,
+      "gain": 5
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f4": 3000,
+      "g4": -2,
+      "q4": 0.8,
+      "f6": 10000,
+      "g6": 2,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -38,
+      "red": 12
+     }
+    },
+    {
+     "plugin": "ste.wide",
+     "params": {
+      "width": 135
+     }
+    }
+   ]
+  },
+  {
+   "name": "Harmonies",
+   "group": "Vocal",
+   "info": "Two extra voices in your key, softened and spread.",
+   "source": "Vocal",
+   "tags": [
+    "harmony"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 170,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 6,
+      "human": 0,
+      "form": 0,
+      "amt": 100
+     }
+    },
+    {
+     "plugin": "vox.harm",
+     "params": {
+      "v1": 1,
+      "v2": 2,
+      "l1": -5,
+      "l2": -7,
+      "pan": 90
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -28,
+      "ratio": 3.5,
+      "att": 6,
+      "rel": 120,
+      "gain": 4
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -36,
+      "red": 9
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 2.4,
+      "mix": 22,
+      "pre": 22,
+      "lo": 260,
+      "hi": 9500
+     }
+    }
+   ]
+  },
+  {
+   "name": "Spoken Word",
+   "group": "Vocal",
+   "info": "Even, close and natural for podcasts and voice-over.",
+   "source": "Vocal",
+   "tags": [
+    "podcast",
+    "speech"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 80,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.plosive",
+     "params": {}
+    },
+    {
+     "plugin": "dyn.expand",
+     "params": {
+      "thr": -48,
+      "range": 12
+     }
+    },
+    {
+     "plugin": "vox.rider",
+     "params": {
+      "tgt": -20,
+      "range": 6
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -22,
+      "ratio": 3,
+      "att": 8,
+      "rel": 140,
+      "gain": 4
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 250,
+      "g2": -2,
+      "q2": 1,
+      "f4": 3500,
+      "g4": 1.5,
+      "q4": 0.8
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "Singing",
+   "group": "Vocal",
+   "info": "Natural correction, warm levelling and a rich plate.",
+   "source": "Vocal",
+   "tags": [
+    "singing",
+    "natural"
+   ],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 85,
+      "slope": 1
+     }
+    },
+    {
+     "plugin": "vox.autopitch",
+     "params": {
+      "speed": 90,
+      "human": 45,
+      "form": 0,
+      "amt": 100,
+      "vib": 70
+     }
+    },
+    {
+     "plugin": "comp.opto",
+     "params": {
+      "sens": 48,
+      "out": 4
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -20,
+      "ratio": 2.5,
+      "att": 4,
+      "rel": 90,
+      "gain": 2
+     }
+    },
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 280,
+      "g2": -2,
+      "q2": 0.9,
+      "f5": 5500,
+      "g5": 1.5,
+      "q5": 0.8,
+      "f6": 12000,
+      "g6": 2.5,
+      "q6": 0.7
+     }
+    },
+    {
+     "plugin": "vox.deess",
+     "params": {
+      "freq": 6800,
+      "thr": -34,
+      "red": 6
+     }
+    },
+    {
+     "plugin": "rev.plate",
+     "params": {
+      "decay": 2.3,
+      "pre": 34,
+      "mix": 17
+     }
+    }
+   ]
+  },
+  {
+   "name": "Punchy Drum Bus",
+   "group": "Drums",
+   "info": "More snap and glue for a full kit.",
+   "source": "Drums",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "dyn.trans",
+     "params": {
+      "att": 30,
+      "sus": -8
+     }
+    },
+    {
+     "plugin": "comp.vca",
+     "params": {
+      "thr": -16,
+      "ratio": 4,
+      "att": 20,
+      "rel": 90,
+      "gain": 3
+     }
+    },
+    {
+     "plugin": "sat.console",
+     "params": {
+      "drive": 8
+     }
+    },
+    {
+     "plugin": "dyn.clip",
+     "params": {
+      "drive": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "Crushed Drums",
+   "group": "Drums",
+   "info": "Parallel smash for rage and trap drums.",
+   "source": "Drums",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "comp.fet",
+     "params": {
+      "in": 28,
+      "ratio": 4,
+      "out": -14,
+      "mix": 45
+     }
+    },
+    {
+     "plugin": "dst.multi",
+     "params": {
+      "alg": 0,
+      "drive": 14,
+      "curve": 50,
+      "mix": 35
+     }
+    },
+    {
+     "plugin": "dyn.clip",
+     "params": {
+      "drive": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "Lo-Fi Drums",
+   "group": "Drums",
+   "info": "Dusty sampler tone.",
+   "source": "Drums",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "lo.crush",
+     "params": {
+      "bits": 11
+     }
+    },
+    {
+     "plugin": "lo.down",
+     "params": {
+      "rate": 22000,
+      "filt": 1
+     }
+    },
+    {
+     "plugin": "sat.tape",
+     "params": {
+      "sat": 55,
+      "speed": 0
+     }
+    },
+    {
+     "plugin": "flt.lp",
+     "params": {
+      "freq": 9500,
+      "slope": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "808 Hard",
+   "group": "Bass",
+   "info": "Loud, distorted 808 that reads on phone speakers.",
+   "source": "Bass",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "sat.trans",
+     "params": {
+      "drive": 16,
+      "low": 60
+     }
+    },
+    {
+     "plugin": "dst.over",
+     "params": {
+      "drive": 16,
+      "tone": 40,
+      "mix": 35
+     }
+    },
+    {
+     "plugin": "ste.monob",
+     "params": {
+      "freq": 160
+     }
+    },
+    {
+     "plugin": "dyn.clip",
+     "params": {
+      "drive": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "808 Clean",
+   "group": "Bass",
+   "info": "Tight low end with gentle harmonics.",
+   "source": "Bass",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "f2": 240,
+      "g2": -3
+     }
+    },
+    {
+     "plugin": "sat.tube",
+     "params": {
+      "drive": 6,
+      "mix": 50
+     }
+    },
+    {
+     "plugin": "comp.clean",
+     "params": {
+      "thr": -18,
+      "ratio": 3,
+      "att": 20,
+      "rel": 120
+     }
+    },
+    {
+     "plugin": "ste.monob",
+     "params": {
+      "freq": 120
+     }
+    }
+   ]
+  },
+  {
+   "name": "Wide Synth",
+   "group": "Instruments",
+   "info": "Pushes synths out to make room for a vocal.",
+   "source": "Instruments",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "flt.hp",
+     "params": {
+      "freq": 140
+     }
+    },
+    {
+     "plugin": "mod.ensemble",
+     "params": {
+      "mix": 40
+     }
+    },
+    {
+     "plugin": "eq.dyn",
+     "params": {
+      "f2": 2600,
+      "r2": -4,
+      "t2": -32
+     }
+    },
+    {
+     "plugin": "ste.image",
+     "params": {
+      "w2": 130,
+      "w3": 165
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dream Keys",
+   "group": "Instruments",
+   "info": "Soft wobble and a long tail.",
+   "source": "Instruments",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "mod.trem",
+     "params": {
+      "sync": 0,
+      "rate": 3.2,
+      "depth": 20,
+      "off": 90
+     }
+    },
+    {
+     "plugin": "lo.wow",
+     "params": {
+      "wd": 18
+     }
+    },
+    {
+     "plugin": "dly.stereo",
+     "params": {
+      "mix": 18
+     }
+    },
+    {
+     "plugin": "rev.hall",
+     "params": {
+      "decay": 4,
+      "mix": 28
+     }
+    }
+   ]
+  },
+  {
+   "name": "Dynamic",
+   "group": "Master",
+   "info": "Barely there. Keeps the mix open and lively.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "hp": 24,
+      "g6": 0.8
+     }
+    },
+    {
+     "plugin": "comp.vca",
+     "params": {
+      "thr": -12,
+      "ratio": 1.6,
+      "att": 30,
+      "rel": 200,
+      "knee": 10
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 2,
+      "ceil": -1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Clean",
+   "group": "Master",
+   "info": "Transparent level with careful low-end control.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "hp": 26,
+      "f2": 260,
+      "g2": -1,
+      "g6": 1.2
+     }
+    },
+    {
+     "plugin": "comp.multi",
+     "params": {
+      "t1": -18,
+      "t2": -16,
+      "t3": -20,
+      "r1": 2,
+      "r2": 1.6,
+      "r3": 1.8,
+      "att": 15
+     }
+    },
+    {
+     "plugin": "ste.monob",
+     "params": {
+      "freq": 110
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 4,
+      "ceil": -1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Warm",
+   "group": "Master",
+   "info": "Tape body and rounded peaks.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "sat.tape",
+     "params": {
+      "in": 2,
+      "sat": 35,
+      "speed": 1,
+      "low": 55
+     }
+    },
+    {
+     "plugin": "eq.bax",
+     "params": {
+      "lg": 1.5,
+      "hg": 0.8
+     }
+    },
+    {
+     "plugin": "comp.opto",
+     "params": {
+      "sens": 22,
+      "out": 1
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 4,
+      "ceil": -1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bright",
+   "group": "Master",
+   "info": "Open top and a forward vocal.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "hp": 26,
+      "f2": 300,
+      "g2": -1.5,
+      "f5": 5500,
+      "g5": 1,
+      "g6": 2.5
+     }
+    },
+    {
+     "plugin": "eq.dyn",
+     "params": {
+      "f3": 3400,
+      "r3": -3,
+      "t3": -28
+     }
+    },
+    {
+     "plugin": "comp.vca",
+     "params": {
+      "thr": -14,
+      "ratio": 2,
+      "att": 25,
+      "rel": 150
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 5,
+      "ceil": -1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Punchy",
+   "group": "Master",
+   "info": "Loud drums that keep their hit.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "hp": 28,
+      "f1": 70,
+      "g1": 1.2
+     }
+    },
+    {
+     "plugin": "dyn.trans",
+     "params": {
+      "att": 14
+     }
+    },
+    {
+     "plugin": "comp.multi",
+     "params": {
+      "t1": -20,
+      "t2": -18,
+      "t3": -22,
+      "r1": 2.5,
+      "r2": 2,
+      "r3": 2,
+      "att": 25
+     }
+    },
+    {
+     "plugin": "dyn.clip",
+     "params": {
+      "drive": 3,
+      "knee": 35
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 5,
+      "ceil": -1
+     }
+    }
+   ]
+  },
+  {
+   "name": "Streaming-safe",
+   "group": "Master",
+   "info": "Aims near -14 LUFS with a -1 dBTP ceiling.",
+   "source": "Master",
+   "tags": [],
+   "chain": [
+    {
+     "plugin": "eq.par",
+     "params": {
+      "hp": 25
+     }
+    },
+    {
+     "plugin": "comp.vca",
+     "params": {
+      "thr": -14,
+      "ratio": 2,
+      "att": 30,
+      "rel": 180
+     }
+    },
+    {
+     "plugin": "utl.loud",
+     "params": {
+      "tgt": -14,
+      "win": 0,
+      "lim": 8
+     }
+    },
+    {
+     "plugin": "dyn.tp",
+     "params": {
+      "in": 0,
+      "ceil": -1
+     }
+    }
+   ]
+  }
+ ],
+ "synths": [
+  {
+   "name": "Sub 808",
+   "tag": "808",
+   "params": {
+    "wave": 6,
+    "att": 1,
+    "dec": 1400,
+    "sus": 0,
+    "rel": 180,
+    "cut": 2200,
+    "fenv": 0,
+    "mono": 1,
+    "glide": 60,
+    "penv": 30,
+    "pdec": 28,
+    "drive": 22,
+    "tune": 0
+   }
+  },
+  {
+   "name": "Rage 808",
+   "tag": "808",
+   "params": {
+    "wave": 6,
+    "att": 1,
+    "dec": 1800,
+    "sus": 20,
+    "rel": 120,
+    "cut": 5200,
+    "fenv": 10,
+    "mono": 1,
+    "glide": 45,
+    "penv": 36,
+    "pdec": 22,
+    "drive": 78
+   }
+  },
+  {
+   "name": "Glide Bass",
+   "tag": "Bass",
+   "params": {
+    "wave": 2,
+    "det": 10,
+    "sub": 60,
+    "att": 2,
+    "dec": 500,
+    "sus": 60,
+    "rel": 120,
+    "cut": 700,
+    "fenv": 30,
+    "res": 18,
+    "mono": 1,
+    "glide": 80
+   }
+  },
+  {
+   "name": "Reese",
+   "tag": "Bass",
+   "params": {
+    "wave": 2,
+    "det": 70,
+    "sub": 30,
+    "att": 6,
+    "dec": 900,
+    "sus": 85,
+    "rel": 200,
+    "cut": 900,
+    "fenv": 8,
+    "mono": 1,
+    "glide": 40,
+    "cho": 25
+   }
+  },
+  {
+   "name": "Lab Keys",
+   "tag": "Keys",
+   "params": {
+    "wave": 5,
+    "det": 18,
+    "att": 2,
+    "dec": 1500,
+    "sus": 25,
+    "rel": 380,
+    "cut": 9000,
+    "fdec": 900,
+    "fenv": 20,
+    "cho": 30
+   }
+  },
+  {
+   "name": "Glass Piano",
+   "tag": "Keys",
+   "params": {
+    "wave": 5,
+    "det": 45,
+    "att": 1,
+    "dec": 1800,
+    "sus": 10,
+    "rel": 500,
+    "cut": 12000,
+    "fdec": 600,
+    "fenv": 20
+   }
+  },
+  {
+   "name": "Toy Bell",
+   "tag": "Pluck",
+   "params": {
+    "wave": 5,
+    "det": 78,
+    "att": 1,
+    "dec": 900,
+    "sus": 0,
+    "rel": 700,
+    "cut": 14000,
+    "fdec": 300,
+    "fenv": 10,
+    "tune": 12
+   }
+  },
+  {
+   "name": "Plugg Pluck",
+   "tag": "Pluck",
+   "params": {
+    "wave": 3,
+    "det": 35,
+    "att": 1,
+    "dec": 320,
+    "sus": 0,
+    "rel": 260,
+    "cut": 1400,
+    "fdec": 160,
+    "fenv": 60,
+    "res": 22,
+    "cho": 40
+   }
+  },
+  {
+   "name": "Rage Lead",
+   "tag": "Lead",
+   "params": {
+    "wave": 4,
+    "det": 70,
+    "att": 2,
+    "dec": 600,
+    "sus": 80,
+    "rel": 160,
+    "cut": 9000,
+    "fenv": 10,
+    "res": 10,
+    "drive": 28
+   }
+  },
+  {
+   "name": "Mono Lead",
+   "tag": "Lead",
+   "params": {
+    "wave": 2,
+    "det": 20,
+    "att": 3,
+    "dec": 400,
+    "sus": 75,
+    "rel": 140,
+    "cut": 4200,
+    "fenv": 22,
+    "mono": 1,
+    "glide": 55,
+    "vib": 18
+   }
+  },
+  {
+   "name": "Whistle",
+   "tag": "Lead",
+   "params": {
+    "wave": 0,
+    "att": 20,
+    "dec": 300,
+    "sus": 90,
+    "rel": 200,
+    "cut": 12000,
+    "fenv": 0,
+    "mono": 1,
+    "glide": 90,
+    "vib": 40,
+    "noise": 6
+   }
+  },
+  {
+   "name": "Super Pad",
+   "tag": "Pad",
+   "params": {
+    "wave": 4,
+    "det": 55,
+    "att": 600,
+    "dec": 2000,
+    "sus": 80,
+    "rel": 1600,
+    "cut": 2600,
+    "fdec": 2500,
+    "fenv": 14,
+    "cho": 50
+   }
+  },
+  {
+   "name": "Dark Choir",
+   "tag": "Pad",
+   "params": {
+    "wave": 1,
+    "det": 0,
+    "sub": 25,
+    "att": 900,
+    "dec": 2000,
+    "sus": 85,
+    "rel": 2200,
+    "cut": 1500,
+    "fenv": 10,
+    "cho": 80,
+    "vib": 22,
+    "noise": 8
+   }
+  },
+  {
+   "name": "Tape Strings",
+   "tag": "Pad",
+   "params": {
+    "wave": 2,
+    "det": 45,
+    "att": 250,
+    "dec": 1500,
+    "sus": 75,
+    "rel": 900,
+    "cut": 3200,
+    "fenv": 8,
+    "cho": 70,
+    "vib": 10
+   }
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+build/
+build-sim/
+out/
+Payload/
+.DS_Store
+xcuserdata/

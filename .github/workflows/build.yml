@@ -1,0 +1,39 @@
+name: Build STUDIOLAB
+on:
+  push: { branches: [main], paths-ignore: ['**.md'] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$X"; mkdir -p out; xcodebuild -version | tee out/versions.txt; python3 tools/make_xcodeproj.py
+      - name: Test the audio core
+        run: set -o pipefail; bash tools/test.sh 2>&1 | grep -v "warning\|note:" | tee out/audio-tests.txt
+      - name: Build the iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -project StudioLab.xcodeproj -scheme StudioLab -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > out/build-iphone.log 2>&1 || { grep -E "error:" out/build-iphone.log | sort -u | tee out/errors.txt | head -80; exit 1; }
+          rm -rf Payload; mkdir Payload; cp -R build/Build/Products/Release-iphoneos/STUDIOLAB.app Payload/; rm -rf Payload/STUDIOLAB.app/_CodeSignature; zip -qry9 out/STUDIOLAB.ipa Payload; ls -la out
+      - name: Use it in the iPhone simulator
+        if: success()
+        timeout-minutes: 32
+        run: bash tools/simulator.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: STUDIOLAB, path: out }
+      - name: Show the results on the test-results branch
+        if: always()
+        run: |
+          mkdir -p show && cp -R out/. show/ && rm -f show/STUDIOLAB.ipa show/build-simulator.log && tail -c 200000 show/build-iphone.log > show/b && mv show/b show/build-iphone.log; cd show && git init -q -b test-results && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm "Results of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
+      - name: Release
+        if: success()
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "STUDIOLAB for iPhone" --notes "Unsigned build. Install STUDIOLAB.ipa with Sideloadly, AltStore or SideStore, which sign it with your Apple ID. Needs iOS 17 or newer."
+          gh release upload latest out/STUDIOLAB.ipa --clobber
