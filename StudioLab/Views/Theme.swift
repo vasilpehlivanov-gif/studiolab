@@ -19,11 +19,14 @@ extension Animation { static let lab = Animation.spring(response: 0.42, dampingF
 struct Glass<S: Shape>: ViewModifier {
     var shape: S, tint: Color?, active: Bool
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(active ? .regular.tint(tint).interactive() : .regular.tint(tint), in: shape)
-        } else {
-            content.background { shape.fill(.ultraThinMaterial).overlay(shape.fill((tint ?? .white).opacity(tint == nil ? 0.03 : 0.28))).overlay(shape.stroke(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.04), .white.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)) }
-        }
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { content.glassEffect(active ? .regular.tint(tint).interactive() : .regular.tint(tint), in: shape) } else { dark(content) }
+        #else
+        dark(content)
+        #endif
+    }
+    private func dark(_ content: Content) -> some View {
+        content.background { shape.fill(.ultraThinMaterial).overlay(shape.fill((tint ?? .white).opacity(tint == nil ? 0.03 : 0.28))).overlay(shape.stroke(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.04), .white.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.8)) }
     }
 }
 extension View {

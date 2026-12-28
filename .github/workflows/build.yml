@@ -9,7 +9,7 @@ jobs:
   build:
     strategy:
       fail-fast: false
-      matrix: { mac: [macos-26, macos-26-intel, macos-15, macos-15-intel] }
+      matrix: { mac: [macos-26, macos-26-intel, macos-15, macos-15-intel, macos-14] }
     name: ${{ matrix.mac }}
     continue-on-error: true
     runs-on: ${{ matrix.mac }}
@@ -27,7 +27,7 @@ jobs:
       - name: Prepare
         if: steps.turn.outputs.mine == 'yes'
         run: |
-          X=$(ls -d /Applications/Xcode_26*.app | grep -vi beta | sort -V | tail -1); sudo xcode-select -s "$X"; mkdir -p out; xcodebuild -version | tee out/versions.txt; python3 tools/make_xcodeproj.py
+          X=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_16*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); case "$X" in *Xcode_26*) echo NEW=yes >> "$GITHUB_ENV";; esac; sudo xcode-select -s "$X"; mkdir -p out; xcodebuild -version | tee out/versions.txt; python3 tools/make_xcodeproj.py
       - name: Test the audio core
         if: steps.turn.outputs.mine == 'yes'
         run: set -o pipefail; bash tools/test.sh 2>&1 | grep -v "warning\|note:" | tee out/audio-tests.txt
@@ -51,7 +51,7 @@ jobs:
         run: |
           mkdir -p show && cp -R out/. show/ && rm -f show/STUDIOLAB.ipa show/build-simulator.log && tail -c 200000 show/build-iphone.log > show/b && mv show/b show/build-iphone.log; cd show && git init -q -b test-results && git config user.name github-actions && git config user.email actions@github.com && git add -A && git commit -qm "Results of ${GITHUB_SHA}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
       - name: Release
-        if: steps.turn.outputs.mine == 'yes'
+        if: steps.turn.outputs.mine == 'yes' && env.NEW == 'yes'
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "STUDIOLAB for iPhone" --notes "Unsigned build. Install STUDIOLAB.ipa with Sideloadly, AltStore or SideStore, which sign it with your Apple ID. Needs iOS 17 or newer."
           gh release upload latest out/STUDIOLAB.ipa --clobber
