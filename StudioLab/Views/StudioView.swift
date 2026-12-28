@@ -86,9 +86,9 @@ struct Transport: View {
 struct ClipBar: View { @ObservedObject var s: Session; var c: Clip; var open: () -> Void
     @EnvironmentObject var app: AppState
     var body: some View { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 2) {
-        if c.isMidi { b("Notes", "pianokeys") { withAnimation(.lab) { app.tab = .beat } } } else { b("Edit", "slider.horizontal.3", open) }
+        if c.isMidi { b("Notes", "pianokeys") { withAnimation(.lab) { app.tab = .beat } } } else { b("Edit", "slider.horizontal.3", false, open) }
         b("Split", "scissors") { s.split(c.id, at: s.live.beat) }; b("Copy", "plus.square.on.square") { s.duplicateClip(c.id) }
-        if c.isMidi { b("Edit", "slider.horizontal.3", open) } else { b("Loop", "repeat", c.loop > 0) { s.toggleLoop(c.id) } }
+        if c.isMidi { b("Edit", "slider.horizontal.3", false, open) } else { b("Loop", "repeat", c.loop > 0) { s.toggleLoop(c.id) } }
         b("Mute", "speaker.slash.fill", c.mute) { s.editClip(c.id, "Mute clip") { $0.mute.toggle() } }; b("Delete", "trash", tint: .rec) { s.deleteClip(c.id) } }.padding(.horizontal, 6) }.frame(height: 62).glass(Capsule()).clipShape(Capsule()) }
     private func b(_ t: String, _ i: String, _ on: Bool = false, tint: Color = .white, _ a: @escaping () -> Void) -> some View { Button(action: a) { VStack(spacing: 4) { Image(systemName: i).font(.system(size: 17, weight: .semibold)).frame(height: 20); Text(t).font(.system(size: 11, weight: .semibold)) }.foregroundStyle(on ? Color.ice : tint).frame(width: 60, height: 54).contentShape(Rectangle()) }.buttonStyle(Press()) }
 }
@@ -165,7 +165,18 @@ struct PitchEditor: View { @ObservedObject var s: Session; var id: Int
         BigButton(text: "Apply", icon: "checkmark", busy: s.task != nil) { let n = notes; s.render(id, "Edit notes") { $0.pitchEdits = n }; changed = false }.opacity(changed ? 1 : 0.4).disabled(!changed).padding(.horizontal, 20).padding(.bottom, 12) } }.padding(.top, 8).animation(.lab, value: sel)
         .onAppear { if let c = s.clip(id), !c.pitchEdits.isEmpty { notes = c.pitchEdits } else { s.detectNotes(id) { n in withAnimation(.lab) { notes = n } } } } }
     private func target(_ m: Float) -> Float { let r = Int(m.rounded()); for d in 0..<7 { for q in [r - d, r + d].sorted(by: { abs(Float($0) - m) < abs(Float($1) - m) }) where Music.inScale(q, key: s.project.key, scale: s.project.scale) { return Float(q) } }; return Float(r) }
+    private func block(_ n: PitchNote, _ hi: Int, _ rh: CGFloat) -> some View {
+        let on = sel == n.id, w: CGFloat = max(10, CGFloat(n.to - n.from) * zoom - 2), x: CGFloat = 34 + CGFloat(n.from) * zoom, y: CGFloat = (CGFloat(hi) - CGFloat(n.midi + n.shift)) * rh
+        let cs: [Color] = on ? [.white, .ice] : [Color.ice.opacity(0.9), Color.violet.opacity(0.9)]
+        return RoundedRectangle(cornerRadius: 5, style: .continuous).fill(LinearGradient(colors: cs, startPoint: .leading, endPoint: .trailing)).frame(width: w, height: max(14, rh * 0.86)).offset(x: x, y: y).onTapGesture { sel = n.id; Haptic.tick() }
+            .gesture(DragGesture(minimumDistance: 3).onChanged { v in shift(n.id, v.translation.height, rh) }.onEnded { _ in from = nil }).accessibilityLabel(Music.name(Int((n.midi + n.shift).rounded())))
+    }
+    private func shift(_ id: Int, _ dy: CGFloat, _ rh: CGFloat) {
+        guard let i = notes.firstIndex(where: { $0.id == id }) else { return }; if from == nil { from = notes[i].shift; sel = id }
+        let raw: Float = (from ?? 0) - Float(dy / rh), sn: Float = target(notes[i].midi + raw) - notes[i].midi, q: Float = abs(sn - raw) < 0.28 ? sn : raw
+        if q == sn && notes[i].shift != sn { Haptic.tick() }; notes[i].shift = min(12, max(-12, q)); changed = true
+    }
     private var roll: some View { let ps = notes.map { $0.midi + $0.shift }, lo = Int((ps.min() ?? 50).rounded()) - 3, hi = Int((ps.max() ?? 70).rounded()) + 3, rows = CGFloat(hi - lo + 1), end = notes.map(\.to).max() ?? 1
         return GeometryReader { g in let rh = g.size.height / rows; ZStack(alignment: .topLeading) { ForEach(lo...hi, id: \.self) { m in let y = CGFloat(hi - m) * rh; Rectangle().fill(Music.inScale(m, key: s.project.key, scale: s.project.scale) ? .white.opacity(0.05) : .clear).frame(height: rh - 1).offset(y: y); if rh > 11 { Text(Music.name(m)).font(.num(9)).foregroundStyle(Color.faint).offset(x: 4, y: y + rh / 2 - 6) } }
-            ForEach(notes) { n in let on = sel == n.id; RoundedRectangle(cornerRadius: 5, style: .continuous).fill(LinearGradient(colors: on ? [.white, .ice] : [.ice.opacity(0.9), .violet.opacity(0.9)], startPoint: .leading, endPoint: .trailing)).frame(width: max(10, CGFloat(n.to - n.from) * zoom - 2), height: max(14, rh * 0.86)).offset(x: 34 + CGFloat(n.from) * zoom, y: (CGFloat(hi) - CGFloat(n.midi + n.shift)) * rh).onTapGesture { sel = n.id; Haptic.tick() }.gesture(DragGesture(minimumDistance: 3).onChanged { v in guard let i = notes.firstIndex(where: { $0.id == n.id }) else { return }; if from == nil { from = notes[i].shift; sel = n.id }; let raw = (from ?? 0) - Float(v.translation.height / rh), sn = target(notes[i].midi + raw) - notes[i].midi, q = abs(sn - raw) < 0.28 ? sn : raw; if q == sn && notes[i].shift != sn { Haptic.tick() }; notes[i].shift = min(12, max(-12, q)); changed = true }.onEnded { _ in from = nil }).accessibilityLabel(Music.name(Int((n.midi + n.shift).rounded()))) } } }.frame(width: 50 + CGFloat(end) * zoom).contentShape(Rectangle()).simultaneousGesture(MagnificationGesture().onChanged { zoom = min(400, max(24, 90 * $0)) }) }
+            ForEach(notes) { n in block(n, hi, rh) } } }.frame(width: 50 + CGFloat(end) * zoom).contentShape(Rectangle()).simultaneousGesture(MagnificationGesture().onChanged { zoom = min(400, max(24, 90 * $0)) }) }
 }

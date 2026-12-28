@@ -33,7 +33,7 @@ final class WavWriter {
         switch format {
         case .f32: try h.write(contentsOf: Data(bytes: p, count: c * 4))
         case .i16: var o = [Int16](repeating: 0, count: c); for i in 0..<c { o[i] = Int16(max(-32768, min(32767, (p[i] * 32767 + (dither ? tpdf() : 0)).rounded()))) }; try o.withUnsafeBytes { try h.write(contentsOf: Data($0)) }
-        case .i24: var o = Data(count: c * 3); o.withUnsafeMutableBytes { b in for i in 0..<c { let v = Int32(max(-8388608, min(8388607, (p[i] * 8388607).rounded()))); b[i * 3] = UInt8(truncatingIfNeeded: v); b[i * 3 + 1] = UInt8(truncatingIfNeeded: v >> 8); b[i * 3 + 2] = UInt8(truncatingIfNeeded: v >> 16) } }; try h.write(contentsOf: o)
+        case .i24: var o = Data(count: c * 3); o.withUnsafeMutableBytes { (b: UnsafeMutableRawBufferPointer) -> Void in for i in 0..<c { let v = Int32(max(-8388608, min(8388607, (p[i] * 8388607).rounded()))); b[i * 3] = UInt8(truncatingIfNeeded: v); b[i * 3 + 1] = UInt8(truncatingIfNeeded: v >> 8); b[i * 3 + 2] = UInt8(truncatingIfNeeded: v >> 16) } }; try h.write(contentsOf: o)
         }
         frames += Int64(n)
     }
