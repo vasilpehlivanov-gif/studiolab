@@ -1,0 +1,9 @@
+An error was encountered processing the command (domain=com.apple.CoreSimulator.SimError, code=405):
+Unable to boot device in current state: Booted
+
+Note: No display specified. Defaulting to display: 87E9F7AE-9AD8-4DCF-ACBE-68C968D88F9C (screenID: 1, name: LCD)
+Recording started
+app.studiolab.studio: 13446
+Recording completed. Writing to disk.
+
+Wrote video to: /Users/runner/work/studiolab/studiolab/out/start.mov
