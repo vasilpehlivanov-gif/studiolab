@@ -17,7 +17,7 @@ limit 60 xcrun simctl privacy "$ID" grant microphone $B
 limit 60 xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 D=$(limit 60 xcrun simctl get_app_container "$ID" $B data)/Documents; mkdir -p "$D"; rm -f "$D/log.txt"
 xcrun simctl io "$ID" recordVideo --codec h264 --force out/start.mov & V=$!; sleep 3
-SIMCTL_CHILD_SL_TEST=1 limit 120 xcrun simctl launch "$ID" $B </dev/null; ( sleep 25; kill -INT $V ) &
+SIMCTL_CHILD_SL_SHOTS=$(cat tools/shots) SIMCTL_CHILD_SL_TEST=1 limit 120 xcrun simctl launch "$ID" $B </dev/null; ( sleep 45; kill -INT $V ) &
 END=$(($(date +%s) + 2400)); while [ "$(date +%s)" -lt $END ]; do
   if [ -f "$D/shot-want" ]; then N=$(cat "$D/shot-want"); rm -f "$D/shot-want"; limit 60 xcrun simctl io "$ID" screenshot "out/shots/$N.png" >/dev/null 2>&1; touch "$D/shot-done"; fi
   grep -q "^END" "$D/log.txt" 2>/dev/null && break; xcrun simctl spawn "$ID" launchctl list > /tmp/ll 2>/dev/null; grep -q $B /tmp/ll || [ ! -s /tmp/ll ] || { sleep 20; echo "app stopped"; break; }; sleep 0.15; done
