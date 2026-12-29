@@ -67,6 +67,7 @@ final class Session: ObservableObject {
         for t in project.tracks.map(\.id) + [Project.masterID] { sl_meter(h, Int32(t), &o); var m = live.meters[t] ?? .init(); up(&m, o[0], o[1]); m.rms = o[2]; m.pre = max(o[3], m.pre * fall); live.meters[t] = m }
         up(&live.input, sl_input_peak(h, 0), sl_input_peak(h, 1)); sl_master(h, &live.master); sl_scope(h, &live.scope, 512); let m = live.meters[Project.masterID] ?? .init(); live.level += (min(1, max(m.l, m.r)) - live.level) * 0.25; live.load = sl_load(h)
         if now - fetchAt > 0.4 { fetchAt = now; prefetch(b) }
+        if p, !recording, !writing, pattern == nil, !looping, !project.loopOn, project.endBeat > 0, b > project.endBeat + 1, live.level < 0.0015 || b > project.endBeat + 24 { pause(); toStart() }
         if recording, !p, c == 0, recorder != nil, now - recAt > 1 { stop() }
     }
     private var recAt = 0.0
@@ -120,8 +121,8 @@ final class Session: ObservableObject {
         let id = p.freeTrackID(), n = p.tracks.filter { $0.kind == kind }.count + 1
         let base = [TrackKind.audio: "Vocal", .instrument: synth?.name ?? "Synth", .drums: "Drums", .bus: "Bus", .fxReturn: "Return", .reference: "Reference", .master: "Master"][kind]!
         var t = Track(id: id, kind: kind, name: name ?? (n > 1 ? "\(base) \(n)" : base), color: (p.tracks.count * 3 + 1) % 8)
-        if kind == .instrument { t.instrument = Insert(id: p.newID(), plugin: "ins.synth", params: synth?.params ?? [:]); t.preset = synth?.name }
-        if kind == .drums { t.instrument = Insert(id: p.newID(), plugin: "ins.sampler"); t.pads = DrumRoom.pads(kit: kit); t.preset = DrumRoom.kits[kit] }
+        if kind == .instrument { t.instrument = Insert(id: p.newID(), plugin: "ins.synth", params: synth?.params ?? [:]); t.sound = synth?.name }
+        if kind == .drums { t.instrument = Insert(id: p.newID(), plugin: "ins.sampler"); t.pads = DrumRoom.pads(kit: kit); t.sound = DrumRoom.kits[kit] }
         if kind == .fxReturn { t.inserts = [Insert(id: p.newID(), plugin: "rev.plate", params: ["mix": 100])] }
         p.tracks.append(t); return id
     }
@@ -145,8 +146,8 @@ final class Session: ObservableObject {
     func moveInsert(_ t: Int, _ from: IndexSet, _ to: Int) { editTrack(t, "Reorder effects") { $0.inserts.move(fromOffsets: from, toOffset: to) } }
     func load(_ c: ChainPreset, on t: Int) { edit("Load \(c.name)") { p in guard var tr = p[track: t] else { return }; tr.inserts = c.chain.map { s in var i = Insert(id: p.newID(), plugin: s.plugin, params: s.params, bypass: s.bypass ?? false); if s.plugin == "vox.autopitch" || s.plugin == "vox.harm" { i.params["key"] = Float(p.key); i.params["scale"] = Float(p.scale) }; return i }; tr.lanes.removeAll { if case .param(let a, _) = $0.target { return a != tr.instrument?.id }; return false }; tr.preset = c.name; p[track: t] = tr }; Haptic.medium() }
     func savePreset(_ t: Int, _ name: String) { guard let tr = project[track: t] else { return }; PresetStore.shared.save(ChainPreset(name: name, group: tr.kind == .master ? "Master" : tr.kind == .drums ? "Drums" : tr.kind == .instrument ? "Instruments" : "Vocal", info: "Your preset", source: tr.name, tags: ["mine"], chain: tr.inserts.map { .init(plugin: $0.plugin, params: $0.params, bypass: $0.bypass) }, user: true)); editTrack(t, "Preset name", sync: .none) { $0.preset = name }; say("Saved to My Presets") }
-    func setSynth(_ t: Int, _ s: SynthPreset) { editTrack(t, "Instrument") { $0.instrument?.params = s.params; if $0.instrument?.plugin != "ins.synth" { $0.instrument?.plugin = "ins.synth" }; $0.preset = s.name } }
-    func setKit(_ t: Int, _ k: Int) { editTrack(t, "Drum kit") { $0.pads = DrumRoom.pads(kit: k); $0.preset = DrumRoom.kits[k] } }
+    func setSynth(_ t: Int, _ s: SynthPreset) { editTrack(t, "Instrument") { $0.instrument?.params = s.params; if $0.instrument?.plugin != "ins.synth" { $0.instrument?.plugin = "ins.synth" }; $0.sound = s.name } }
+    func setKit(_ t: Int, _ k: Int) { editTrack(t, "Drum kit") { $0.pads = DrumRoom.pads(kit: k); $0.sound = DrumRoom.kits[k] } }
 
     // MARK: Clips
     func snap(_ b: Double, _ g: Double) -> Double { g <= 0 ? max(0, b) : max(0, (b / g).rounded() * g) }

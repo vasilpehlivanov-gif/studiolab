@@ -67,6 +67,7 @@ struct Track: Codable, Identifiable, Equatable {
     var pads: [Pad] = []
     var lanes: [Lane] = []
     var preset: String?
+    var sound: String?                         // kit or instrument name
     var stereoInput = false
     var looper: Bool?                          // a layer of the Looper
     var frozen: Int?                           // rendered audio that stands in for clips and effects

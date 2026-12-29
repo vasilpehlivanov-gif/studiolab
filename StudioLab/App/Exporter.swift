@@ -47,7 +47,7 @@ final class Exporter: ObservableObject {
             sl_render(core.h, &l, &r, Int32(B)); let a = Int(min(Int64(B), skip)); skip -= Int64(a); let n = min(B - a, Int(left)); if n <= 0 { continue }
             var pk: Float = 0; for i in 0..<n { x[i * 2] = l[a + i]; x[i * 2 + 1] = r[a + i]; pk = max(pk, abs(l[a + i]), abs(r[a + i])) }
             try x.withUnsafeBufferPointer { try w.write($0.baseAddress!, frames: n) }; left -= Int64(n)
-            if total - left > body { quiet = pk < 1e-5 ? quiet + n : 0; if quiet > Int(p.sampleRate * 0.4) { break } }
+            if total - left > body { quiet = pk < 1e-5 ? quiet + n : 0; if !s.stems && quiet > Int(p.sampleRate * 0.4) { break } }
             tell(0.8 * Double(total - left) / Double(total), "Rendering")
         }
         try w.close(); tell(0.82, "Measuring"); let f = try MediaFile(id: 0, url: tmp); var m = [Float](repeating: 0, count: 5); sl_loudness(f.data, f.frames, 2, f.rate, &m)
